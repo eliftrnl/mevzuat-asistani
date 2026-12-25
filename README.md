@@ -1,29 +1,48 @@
 # Mevzuat Asistanı
 
-Bankacılık mevzuatı belgeleri üzerinde Türkçe soru-cevap ve analiz yapan, RAG (Retrieval-Augmented Generation) tabanlı bir Streamlit uygulaması.
+[Türkçe](README.tr.md)
 
-> VakıfBank'taki stajım döneminde geliştirdiğim kişisel bir projedir. Bankanın resmi ürünü değildir ve banka verisi içermez. Yanıtlar hukuki tavsiye değildir.
+A RAG (Retrieval-Augmented Generation) assistant that answers questions about Turkish banking regulations, using the documents you upload.
 
-## Özellikler
+> A personal project I built during my internship at VakıfBank. It is not an official product of the bank and contains no bank data. Answers are not legal advice.
 
-- **Belge üzerinden soru-cevap:** Yanıtlar, yüklenen belgelerden bulunan bölümlere dayanarak üretilir.
-- **Mevzuata uygun arama:** Madde numaraları ve bölüm başlıkları etiketlenir, arama sonuçları bunlara göre yeniden sıralanır.
-- **Belge ekleme:** PDF dosyaları veya web adresleri eklenebilir. PDF'lerdeki tablolar ayrıca çıkarılır.
-- **Rol bazlı erişim:** Genel ve gizli belgeler iki ayrı vektör veritabanında tutulur. Gizli belgelerde yalnızca yönetici rolü arama yapabilir.
-- **Analiz araçları:** Yönetici özeti, uyumluluk risk analizi, zaman çizelgesi ve finansal terim sözlüğü.
+![Main screen](docs/images/main.png)
 
-## Kullanılan teknolojiler
+![Articles found in the selected document](docs/images/answer.png)
 
-| Katman | Teknoloji |
+## Features
+
+- **Question answering over documents:** the model is told to answer only from the passages found in the documents.
+- **Search made for regulations:** article numbers and section titles are tagged, and results are re-ranked with them.
+- **Adding sources:** PDF files or web pages. Tables in PDFs are extracted separately.
+- **Role-based access:** general and confidential documents live in two separate vector databases. Only the manager role can search the confidential one.
+- **Analysis tools:** executive summary, compliance risks, timeline and a glossary of financial terms.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[PDF or web page] --> B[Split into chunks]
+    B --> C[Tag articles and sections]
+    C --> D[(ChromaDB)]
+    Q[Question] --> E[Similarity search]
+    D --> E
+    E --> F[Re-rank by article and keywords]
+    F --> G[LLM answer]
+```
+
+## Built with
+
+| Layer | Technology |
 |---|---|
-| Arayüz | Streamlit |
+| Interface | Streamlit |
 | RAG | LangChain |
-| Vektör veritabanı | ChromaDB |
-| Embedding | paraphrase-multilingual-MiniLM-L12-v2 |
-| Dil modeli | openai/gpt-oss-120b (Groq API) |
-| PDF işleme | PyMuPDF, pdfplumber |
+| Vector database | ChromaDB |
+| Embeddings | paraphrase-multilingual-MiniLM-L12-v2 |
+| Language model | openai/gpt-oss-120b (Groq API) |
+| PDF processing | PyMuPDF, pdfplumber |
 
-## Kurulum
+## Getting started
 
 ```bash
 git clone https://github.com/eliftrnl/mevzuat-asistani.git
@@ -34,25 +53,25 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-`.env` dosyasına Groq API anahtarını ve giriş için kullanacağın demo şifresini yaz, sonra uygulamayı başlat:
+Add your Groq API key and a demo password to `.env`, then start the app:
 
 ```bash
 streamlit run app.py
 ```
 
-Giriş için kullanıcı adı `admin` (yönetici) veya `uzman` (standart personel), şifre ise `.env` dosyasındaki `APP_PASSWORD` değeridir.
+Sign in as `admin` (manager) or `uzman` (standard user) with the `APP_PASSWORD` value from `.env`.
 
-Vektör veritabanı repoda yer almaz. İlk kullanımda `data_genel/` klasöründeki örnek PDF'leri uygulamanın **Kaynak Yönetimi** bölümünden yükle.
+The vector database is not in the repository. On first use, upload the sample PDFs from `data_genel/` in the app.
 
-## Proje yapısı
+## Project structure
 
 ```
-app.py                        Arayüz, giriş ve roller
-src/data_ingestion.py         Belge okuma, parçalama, etiketleme
-src/retrieval_generation.py   Arama, soru-cevap ve analiz araçları
-data_genel/                   Örnek mevzuat belgeleri
+app.py                        Interface, sign-in and roles
+src/data_ingestion.py         Reading, splitting and tagging documents
+src/retrieval_generation.py   Search, question answering and analysis tools
+data_genel/                   Sample regulation documents
 ```
 
-## Sınırlamalar
+## Limitations
 
-Giriş ekranı demo amaçlıdır, gerçek bir kimlik doğrulama sistemi değildir.
+The sign-in screen is for demo purposes only. It is not a real authentication system.
